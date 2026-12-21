@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Share to Sustain · Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap&subset=latin-ext">
+<style>
+:root{
+  --paper:oklch(0.963 0.003 250);--surface:oklch(1 0 0);--gallery:oklch(0.928 0.005 250);
+  --ink:oklch(0.205 0.006 250);--muted:oklch(0.49 0.008 250);--line:oklch(0.875 0.005 250);
+  --accent:oklch(0.42 0.072 163);--bed:oklch(0.91 0.012 85);--danger:oklch(0.5 0.15 25);
+  --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{width:min(100% - 40px,960px);margin:0 auto;padding:32px 0 80px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+.brand{font:700 34px/1 "Caveat",cursive}
+.brand small{font:600 12px var(--sans);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-left:10px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+p.lead{color:var(--muted);margin-bottom:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;cursor:pointer}
+.btn:hover{background:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.field:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.field{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.signin{max-width:440px}
+.signin form{display:grid;gap:12px;margin-top:16px}
+.tabs{display:inline-flex;background:var(--bed);padding:5px;gap:3px;border-radius:999px;margin-bottom:20px}
+.tabs button{border:0;background:none;height:34px;padding:0 16px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--surface);box-shadow:0 2px 6px rgb(0 0 0/.08)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.list{display:grid;gap:14px}
+.item .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.item .text{font-size:16px;margin-bottom:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.item .row{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.item label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.item .actions{display:flex;gap:8px;flex-wrap:wrap}
+.counts{font-size:12px;color:var(--muted);margin-left:auto;align-self:center}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+.status{min-height:1.4em;font-size:13px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+@media(max-width:600px){.item .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">share to sustain.<small>Review</small></div>
+    <div id="who" hidden><span id="email" class="hint"></span> <button class="btn" id="signout">Sign out</button></div>
+  </header>
+
+  <section id="notConfigured" class="card" hidden>
+    <h1>Not connected yet</h1>
+    <p class="lead">Fill in <code>config.js</code> with your Supabase project URL and anon key, then reload this page. See the README for the steps.</p>
+  </section>
+
+  <section id="signin" class="card signin" hidden>
+    <h1>Sign in to review</h1>
+    <p class="lead">We’ll email you a sign-in link. Only reviewers on the list can see and approve pieces.</p>
+    <form id="signinForm">
+      <input class="field" type="email" id="signinEmail" required placeholder="name@ozu.edu.tr" autocomplete="email">
+      <button class="btn primary" type="submit">Email me a sign-in link</button>
+      <p class="status" id="signinStatus" role="status"></p>
+    </form>
+  </section>
+
+  <section id="notModerator" class="card" hidden>
+    <h1>This email isn’t a reviewer</h1>
+    <p class="lead">Ask the project lead to add your email to the reviewers list in Supabase, then sign in again.</p>
+  </section>
+
+  <section id="review" hidden>
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="Pieces by status">
+        <button data-tab="pending" aria-pressed="true">Pending <span data-count="pending"></span></button>
+        <button data-tab="approved" aria-pressed="false">Approved <span data-count="approved"></span></button>
+        <button data-tab="rejected" aria-pressed="false">Rejected <span data-count="rejected"></span></button>
+      </div>
+      <button class="btn" id="export">Download research CSV</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+const CATS=[['R0','Refuse'],['R1','Rethink'],['R2','Reduce'],['R3','Reuse'],['R4','Repair'],['R5','Refurbish'],['R6','Remanufacture'],['R7','Repurpose'],['R8','Recycle'],['R9','Recover']];
+const CFG=window.S2S_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>['notConfigured','signin','notModerator','review'].forEach(x=>$(x).hidden=x!==id);
+let db,session,rows=[],tab='pending';
+
+if(!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&window.supabase)){show('notConfigured')}
+else{
+  db=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  db.auth.onAuthStateChange((_e,s)=>{session=s;start()});
+}
+
+async function start(){
+  /* The public page signs visitors in anonymously; that is not a reviewer sign-in */
+  if(!session||session.user.is_anonymous){$('who').hidden=true;show('signin');return}
+  $('who').hidden=false;$('email').textContent=session.user.email;
+  const {data:ok,error}=await db.rpc('is_moderator');
+  if(error||!ok){show('notModerator');return}
+  show('review');load();
+}
+
+$('signinForm').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('signinEmail').value.trim().toLowerCase();
+  $('signinStatus').textContent='Sending…';
+  const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0],shouldCreateUser:true}});
+  $('signinStatus').textContent=error?'Couldn’t send the link: '+error.message:'Check your inbox for the sign-in link.';
+});
+$('signout').onclick=()=>db.auth.signOut();
+
+async function load(msg=''){
+  $('status').textContent='Loading…';
+  const {data,error}=await db.from('practices').select('*').order('created_at',{ascending:false});
+  if(error){$('status').textContent='Couldn’t load pieces: '+error.message;return}
+  rows=data;$('status').textContent=msg;render();
+}
+
+function render(){
+  for(const s of ['pending','approved','rejected'])document.querySelector(`[data-count="${s}"]`).textContent=`(${rows.filter(r=>r.status===s).length})`;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+  const list=rows.filter(r=>r.status===tab);
+  if(!list.length){$('list').innerHTML=`<p class="empty">Nothing ${tab} right now.</p>`;return}
+  $('list').innerHTML=list.map(r=>`<article class="card item" data-id="${r.id}">
+    <p class="meta">${esc(r.city)} · ${esc(r.country_code)} · ${new Date(r.created_at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})}${r.reviewed_by?` · reviewed by ${esc(r.reviewed_by)}`:''}</p>
+    <p class="text">${esc(r.description)}</p>
+    ${r.status==='rejected'?'':`<div class="row">
+      <label>Short title for the patch (optional)<input class="field" data-f="title" maxlength="120" value="${esc(r.title)}" placeholder="e.g. My socks never retire."></label>
+      <label>10R category<select class="field" data-f="cat"><option value="">Choose…</option>${CATS.map(([c,n])=>`<option value="${c}"${r.primary_category===c?' selected':''}>${c} · ${n}</option>`).join('')}</select></label>
+    </div>`}
+    <div class="actions">
+      ${r.status==='pending'?`<button class="btn primary" data-act="approve">Approve</button><button class="btn danger" data-act="reject">Reject</button>`:''}
+      ${r.status==='approved'?`<button class="btn primary" data-act="save">Save changes</button><button class="btn" data-act="unpublish">Back to pending</button>`:''}
+      ${r.status==='rejected'?`<button class="btn" data-act="restore">Back to pending</button><button class="btn danger" data-act="delete">Delete permanently</button>`:''}
+    </div>
+    ${r.status==='pending'?'<p class="hint">Approving needs a 10R category. Check that the text has no names, addresses or other personal details.</p>':''}
+  </article>`).join('');
+}
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+
+$('list').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const card=btn.closest('.item'),id=card.dataset.id,act=btn.dataset.act;
+  const title=card.querySelector('[data-f=title]')?.value.trim()||null,cat=card.querySelector('[data-f=cat]')?.value||null;
+  const me=session.user.email.toLowerCase();let patch=null;
+  if(act==='approve'||act==='save'){if(!cat){$('status').textContent='Choose a 10R category first.';card.querySelector('[data-f=cat]').focus();return}
+    patch={status:'approved',title,primary_category:cat,reviewed_at:new Date().toISOString(),reviewed_by:me}}
+  if(act==='reject')patch={status:'rejected',reviewed_at:new Date().toISOString(),reviewed_by:me};
+  if(act==='unpublish'||act==='restore')patch={status:'pending'};
+  btn.disabled=true;
+  if(act==='delete'){
+    if(!confirm('Delete this piece and its reactions permanently? This can’t be undone.')){btn.disabled=false;return}
+    const {error}=await db.from('practices').delete().eq('id',id);
+    if(error){$('status').textContent='Couldn’t delete: '+error.message;btn.disabled=false;return}
+  }else{
+    const {error}=await db.from('practices').update(patch).eq('id',id);
+    if(error){$('status').textContent='Couldn’t save: '+error.message;btn.disabled=false;return}
+  }
+  load(({approve:'Approved. It now shows on the site.',save:'Saved.',reject:'Rejected.',unpublish:'Moved back to pending.',restore:'Moved back to pending.',delete:'Deleted.'})[act]);
+});
+
+$('export').onclick=async()=>{
+  const {data,error}=await db.from('research_export').select('*').order('created_at');
+  if(error){$('status').textContent='Couldn’t export: '+error.message;return}
+  const cols=['id','created_at','status','primary_category','title','description','city','country_code','latitude','longitude','same_count','try_count','reviewed_at','reviewed_by'];
+  /* A leading = + - @ tab or return would make spreadsheet apps run the cell as a formula, so prefix it with ' */
+  const cell=v=>{v=v==null?'':String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const csv='\ufeff'+[cols.join(','),...data.map(r=>cols.map(c=>cell(r[c])).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`share-to-sustain-${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>
