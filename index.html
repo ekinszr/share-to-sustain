@@ -771,6 +771,8 @@ const hero=document.getElementById('hero'),gallery=document.getElementById('gall
 
 if(reduce){hero.removeAttribute('autoplay');hero.pause();hero.controls=true}
 else new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const p=hero.play();if(p)p.catch(()=>{})}else hero.pause()}),{threshold:.2}).observe(hero);
+/* Phones can refuse autoplay (for example in Low Power Mode): start the film on the first tap instead */
+if(!reduce)['touchend','click'].forEach(t=>document.addEventListener(t,()=>{if(!hero.paused)return;const r=hero.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)hero.play().catch(()=>{})},{passive:true}));
 hero.addEventListener('loadeddata',()=>gallery.classList.add('photo-ready'),{once:true});
 setTimeout(()=>gallery.classList.add('photo-ready'),1200);
 
