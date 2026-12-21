@@ -23,7 +23,7 @@
   --sans:"Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif;--hand:"Caveat",cursive;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:100px}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{background:var(--quilt-paper);color:var(--quilt-ink);font-family:var(--sans);letter-spacing:0;-webkit-font-smoothing:antialiased}
 img,video{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -47,7 +47,7 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 /* Header */
 .public-header-wrap{position:sticky;top:0;z-index:30;background:var(--quilt-paper)}
 .shell{max-width:1400px;margin:0 auto;padding:0 40px}
-.public-header{width:min(100%,1120px);margin-inline:auto;min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.public-header{width:min(100%,1120px);margin-inline:auto;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .header-actions{display:flex;align-items:center;gap:32px}
 .header-actions nav{display:flex;gap:28px;font-size:13px;font-weight:700}
 .header-actions nav a:hover{text-decoration:underline;text-underline-offset:5px}
@@ -79,7 +79,11 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .section-heading>p.handwriting{font-size:29px;line-height:1.2;color:var(--quilt-ink)}
 .steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .step-card{min-width:0;overflow:hidden;padding:0 0 16px}
-.step-art{aspect-ratio:1.24;overflow:hidden}
+.step-art{position:relative;aspect-ratio:1.24}
+.step-art img{mix-blend-mode:multiply}
+.step-art .stitch{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
+.step-card:not(.entered) .stitch-mask{stroke-dashoffset:100}
+.step-card.entered .stitch-mask{animation:stitch 1100ms cubic-bezier(.45,0,.2,1) 300ms backwards}
 .step-art img{width:100%;height:100%;object-fit:contain}
 .step-caption{display:flex;gap:14px;align-items:start;justify-content:center;text-align:center;margin:24px 8px 0}
 .step-number{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;border-radius:999px;background:var(--quilt-paper);font-size:10px;font-weight:700;color:var(--quilt-muted)}
@@ -186,6 +190,7 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .member-patch{position:relative;width:100%;border-radius:16px;overflow:hidden;transition:transform .35s ease}
 .member:hover .member-patch{transform:translateY(-3px)}
 .member-patch img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--quilt-gallery)}
+.member-role{margin-top:12px!important}
 .member-patch .stitch{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:1}
 .member-patch .stitch .seam{stroke:rgb(255 255 255/.75);stroke-width:1.2}
 .member-patch .stitch rect{rx:8px}
@@ -196,21 +201,25 @@ svg.i{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-
 .member-chip::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--patch)}
 .member-role{margin-top:14px;font-size:14px;line-height:1.6;color:var(--quilt-ink)}
 .member-role b{font-weight:800}
-.member-bg{margin-top:10px;padding-top:10px;border-top:1px dashed var(--quilt-line);font-size:12.5px;line-height:1.6;color:var(--quilt-muted);width:100%}
+.member-bg{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--quilt-muted);width:100%}
+.member-prog{display:block;text-wrap:balance;font-size:13.5px;font-weight:600;color:var(--quilt-ink);line-height:1.45;margin-bottom:2px}
 .member.entered{animation:editorial-rise 750ms cubic-bezier(.22,1,.36,1) backwards}
 .team-grid .member:nth-child(2).entered{animation-delay:90ms}.team-grid .member:nth-child(3).entered{animation-delay:180ms}.team-grid .member:nth-child(4).entered{animation-delay:270ms}
 @media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 22px;max-width:560px}}
 @media(max-width:700px){.team-section{padding-top:16px}.member-patch{border-radius:12px}.member-patch .stitch{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px)}.member h3{font-size:17px;margin-top:16px}.member-role{font-size:12.5px}.member-bg{font-size:11.5px}.member-chip{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.member-patch,.research-photo-frame{transform:none}}
 /* Footer */
-.site-footer{width:min(100%,1040px);margin-inline:auto;border-top:1px solid var(--quilt-line);padding-block:48px;display:flex;justify-content:space-between;gap:40px}
+.site-footer{width:min(100%,1040px);margin-inline:auto;border-top:1px solid var(--quilt-line);padding-block:56px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:20px}
+.site-footer .footer-note{margin-top:8px;font-size:24px;line-height:1.2;color:var(--quilt-muted)}
+.footer-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;font-size:13px;font-weight:700}
+.footer-nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .site-footer p{margin-top:12px;font-size:12px;line-height:1.8}
 .footer-research{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center;max-width:520px}
 .footer-research .eyebrow,.footer-research .team-names,.footer-research>p:last-child{grid-column:span 2}
 .partner-logo{display:flex;justify-content:center;align-items:center;padding:20px 0;min-height:86px}
 .footer-research img{width:170px;height:auto}
 .logo-strip{width:min(100%,1040px);margin-inline:auto;border-top:1px solid var(--quilt-line);padding:28px 0 32px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.logo-track ul{display:flex;align-items:center;gap:72px;list-style:none;width:max-content;animation:logo-scroll 36s linear infinite}
+.logo-track ul{display:flex;align-items:center;gap:72px;list-style:none;width:max-content;animation:logo-scroll 22s linear infinite}
 .logo-strip:hover ul,.logo-strip:focus-within ul{animation-play-state:paused}
 .logo-track li{flex:none;display:flex;align-items:center}
 .logo-track img{height:44px;width:auto;max-width:none}
@@ -252,7 +261,7 @@ textarea.field{resize:vertical}
 
 @media(max-width:700px){
   .shell{padding:0 20px}
-  .public-header{min-height:80px}
+  .public-header{min-height:58px}
   .header-actions{gap:0}.header-actions nav{display:none}
   .header-actions .btn{font-size:11px;padding:8px 12px;height:auto}
   .opening{padding:64px 0 12px}
@@ -267,6 +276,7 @@ textarea.field{resize:vertical}
   .steps-grid{grid-template-columns:1fr;gap:14px}
   .step-card{display:grid;grid-template-columns:100px minmax(0,1fr);gap:20px;padding:12px 0;align-items:center}
   .step-art{aspect-ratio:.9}
+  .step-art .stitch{inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
   .step-caption{flex-direction:column;gap:7px;margin:0;text-align:left}
   .step-number{width:24px;height:24px}
   .step-caption h3{font-size:22px}
@@ -362,7 +372,7 @@ textarea.field{resize:vertical}
     <div class="section-heading"><h2 id="why-title">Why are we<br> making this?</h2><p>From Istanbul to Milan.<br>And wherever you are.</p></div>
     <h3 class="research-manifesto">Everyday knowledge<br>is worth <span class="handwriting">sharing.</span></h3>
     <div class="research-body">
-      <figure class="research-photo"><div class="research-photo-frame"><img src="media/kirkyama.jpg" width="666" height="658" loading="lazy" alt="Çiçek desenli kumaş parçalarından oluşan geleneksel Kırkyama örneği"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-kirkyama" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" rx="12" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" rx="12" mask="url(#mt-kirkyama)"/></svg></div><figcaption>Kırkyama örneği<br><span>Fotoğraf: H. Selim Başarır Arşivi</span></figcaption></figure>
+      <figure class="research-photo"><div class="research-photo-frame"><img src="media/kirkyama.jpg" width="666" height="658" loading="lazy" alt="Çiçek desenli kumaş parçalarından oluşan geleneksel Kırkyama örneği"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-kirkyama" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" rx="12" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" rx="12" mask="url(#mt-kirkyama)"/></svg></div></figure>
       <div class="research-copy">
         <p>Kırkyama as an everyday practice. For many of us growing up in Türkiye, Kırkyama is a familiar sight. We remember our grandmothers turning leftover pieces of fabric into something useful. <span class="key">Different pieces, different histories</span>, brought together to make something new. This tradition made us curious about the things we do today.</p>
         <p>How do we make things last?<br>What do we <span class="key">reuse, repair or share</span>?<br>What everyday solutions have we learned from the people around us?<br><br>Inspired by Kırkyama, we are bringing these practices together into a <span class="key">collective, interactive archive</span>.<br><br>What do we already do?<br>What can we learn from each other?</p>
@@ -371,16 +381,14 @@ textarea.field{resize:vertical}
     </div>
   </section>
   <section id="team" class="story-section story-column team-section" aria-labelledby="team-title">
-    <div class="section-heading"><h2 id="team-title">Research team.</h2></div>
-    <ul class="team-grid"><li class="member" style="--patch:var(--patch-mint);--tilt:-2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-damlasu-demir" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-damlasu-demir)"/></svg><img src="media/team/damlasu-demir.jpg" alt="Portrait of Damlasu Demir" width="600" height="600" loading="lazy"></div><h3>Damlasu Demir</h3><span class="chip member-chip">Interior design</span><p class="member-role"><b>Prototyping &amp; observation.</b> Supports prototyping and structured observation.</p><p class="member-bg">Interior Design undergraduate student.</p></li><li class="member" style="--patch:var(--patch-blue);--tilt:1.6deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-ekin-sozer" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-ekin-sozer)"/></svg><img src="media/team/ekin-sozer.jpg" alt="Portrait of Ekin Sözer" width="600" height="600" loading="lazy"></div><h3>Ekin Sözer</h3><span class="chip member-chip">Psychology · Accessibility</span><p class="member-role"><b>Accessibility &amp; measures.</b> Leads accessibility, shapes the comprehension and recall measures and pilots the interview guide.</p><p class="member-bg">Design, Technology and Society master’s student, with a background in psychology.</p></li><li class="member" style="--patch:var(--patch-peach);--tilt:-1.2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-yasemin-keyif" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-yasemin-keyif)"/></svg><img src="media/team/yasemin-keyif.jpg" alt="Portrait of Yasemin Keyif" width="600" height="600" loading="lazy"></div><h3>Yasemin Keyif</h3><span class="chip member-chip">Architecture</span><p class="member-role"><b>Space &amp; visitor flow.</b> Documents spatial layout, crowd movement and viewing conditions.</p><p class="member-bg">Architect and Architecture master’s student. She exhibited her work in Milan in 2026.</p></li><li class="member" style="--patch:var(--patch-lilac);--tilt:2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-yusuf-eren-kizmaz" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-yusuf-eren-kizmaz)"/></svg><img src="media/team/yusuf-eren-kizmaz.jpg" alt="Portrait of Yusuf Eren Kızmaz" width="600" height="600" loading="lazy"></div><h3>Yusuf Eren Kızmaz</h3><span class="chip member-chip">Interaction · Interior design</span><p class="member-role"><b>Tablet interaction.</b> Develops the tablet interaction and its fit with the kiosk and exhibition interior.</p><p class="member-bg">Interior designer and Design, Technology and Society master’s student.</p></li></ul>
+    <div class="section-heading"><h2 id="team-title">The people behind it.</h2></div>
+    <ul class="team-grid"><li class="member" style="--patch:var(--patch-mint);--tilt:-2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-damlasu-demir" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-damlasu-demir)"/></svg><img src="media/team/damlasu-demir.jpg" alt="Portrait of Damlasu Demir" width="600" height="600" loading="lazy"></div><h3>Damlasu Demir</h3><p class="member-bg"><span class="member-prog">Interior Design</span>Undergraduate</p></li><li class="member" style="--patch:var(--patch-blue);--tilt:1.6deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-ekin-sozer" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-ekin-sozer)"/></svg><img src="media/team/ekin-sozer.jpg" alt="Portrait of Ekin Sözer" width="600" height="600" loading="lazy"></div><h3>Ekin Sözer</h3><p class="member-bg"><span class="member-prog">Design, Technology &amp; Society</span>Master’s · BA Psychology</p></li><li class="member" style="--patch:var(--patch-peach);--tilt:-1.2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-yasemin-keyif" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-yasemin-keyif)"/></svg><img src="media/team/yasemin-keyif.jpg" alt="Portrait of Yasemin Keyif" width="600" height="600" loading="lazy"></div><h3>Yasemin Keyif</h3><p class="member-bg"><span class="member-prog">Architecture</span>Master’s · BA Architecture</p></li><li class="member" style="--patch:var(--patch-lilac);--tilt:2deg"><div class="member-patch"><svg class="stitch" aria-hidden="true"><defs><mask id="mt-yusuf-eren-kizmaz" maskUnits="userSpaceOnUse" x="-10" y="-10" width="2000" height="2000"><rect class="stitch-mask" x="0" y="0" width="100%" height="100%" pathLength="100"/></mask></defs><rect class="seam" x="0" y="0" width="100%" height="100%" mask="url(#mt-yusuf-eren-kizmaz)"/></svg><img src="media/team/yusuf-eren-kizmaz.jpg" alt="Portrait of Yusuf Eren Kızmaz" width="600" height="600" loading="lazy"></div><h3>Yusuf Eren Kızmaz</h3><p class="member-bg"><span class="member-prog">Design, Technology &amp; Society</span>Master’s · BA Interior Design</p></li></ul>
   </section>
 </main>
 
 <footer class="shell"><div class="site-footer">
-  <div><span class="brand-script">share to sustain.</span><p>A collective archive of everyday habits.</p></div>
-  <div class="footer-research">
-    
-  </div>
+  <div><span class="brand-script">share to sustain.</span><p class="footer-note handwriting">small habits. shared stories.</p></div>
+  <nav class="footer-nav" aria-label="Footer"><a href="#patchwork">Explore</a><a href="#how-it-works">How it works</a><a href="#our-story">Our story</a><a href="#team">Team</a></nav>
 </div>
 <section class="logo-strip" aria-label="Partners and supporters"><div class="logo-track"><ul><li><img src="media/ozu-logo.png" alt="Özyeğin University" loading="lazy"></li><li><img class="lg-ite" src="media/tasarim-enstitusu.svg" alt="ÖzÜ İstanbul Tasarım Enstitüsü" loading="lazy"></li><li><img class="lg-platform" src="media/platform-logo.png" alt="Sürdürülebilirlik Platformu, Özyeğin Üniversitesi" loading="lazy"></li><li><img class="lg-domus" src="media/domus.png" alt="Domus Academy Milano" loading="lazy"></li><li aria-hidden="true"><img src="media/ozu-logo.png" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-ite" src="media/tasarim-enstitusu.svg" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-platform" src="media/platform-logo.png" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-domus" src="media/domus.png" alt="" loading="lazy"></li><li aria-hidden="true"><img src="media/ozu-logo.png" alt="" data-x="Özyeğin University" loading="lazy"></li><li aria-hidden="true"><img class="lg-ite" src="media/tasarim-enstitusu.svg" alt="" data-x="ÖzÜ İstanbul Tasarım Enstitüsü" loading="lazy"></li><li aria-hidden="true"><img class="lg-platform" src="media/platform-logo.png" alt="" data-x="Sürdürülebilirlik Platformu, Özyeğin Üniversitesi" loading="lazy"></li><li aria-hidden="true"><img class="lg-domus" src="media/domus.png" alt="" data-x="Domus Academy Milano" loading="lazy"></li><li aria-hidden="true"><img src="media/ozu-logo.png" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-ite" src="media/tasarim-enstitusu.svg" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-platform" src="media/platform-logo.png" alt="" loading="lazy"></li><li aria-hidden="true"><img class="lg-domus" src="media/domus.png" alt="" loading="lazy"></li></ul></div></section>
 </footer>
@@ -789,6 +797,8 @@ if(!reduce){
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('entered');io2.unobserve(e.target)}}),{threshold:.15});
 document.querySelectorAll('.step-card,.research-photo,.member').forEach(el=>io2.observe(el));
 
+/* Lets a tap colour a team photo on iPhone (Safari needs a touch listener for :active) */
+document.addEventListener('touchstart',()=>{},{passive:true});
 renderAll();
 loadRemote();
 </script>
